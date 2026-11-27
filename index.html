@@ -1,0 +1,89 @@
+<!doctype html>
+<html lang="es">
+<head>
+  <meta charset="utf-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1">
+  <!-- La API key vive en este navegador: solo scripts propios y conexiones a la API de Anthropic. -->
+  <meta http-equiv="Content-Security-Policy" content="default-src 'none'; script-src 'self'; style-src 'self'; connect-src 'self' https://api.anthropic.com; img-src 'self' data: blob:; font-src 'self' data: blob:; base-uri 'none'; form-action 'none'">
+  <meta name="referrer" content="no-referrer">
+  <meta name="robots" content="noindex, nofollow">
+  <title>Payroll invoicer</title>
+  <link rel="stylesheet" href="styles.css">
+</head>
+<body>
+  <main>
+    <h1>Payroll invoicer</h1>
+
+    <details id="setup" class="card" open>
+      <summary>Ajustes <span id="setup-status" class="muted"></span></summary>
+      <label>API key de Anthropic
+        <input id="api-key" type="password" autocomplete="off" spellcheck="false" placeholder="sk-ant-...">
+      </label>
+      <label class="inline"><input id="remember-key" type="checkbox" checked> Recordar en este navegador</label>
+      <label>Archivo de configuración (<code>config_web.json</code>)
+        <input id="config-file" type="file" accept=".json,application/json">
+      </label>
+      <p id="config-status" class="muted"></p>
+      <label>Modelo
+        <select id="model">
+          <option value="claude-haiku-5-5">Haiku 5.5 (por defecto)</option>
+          <option value="claude-sonnet-5-5">Sonnet 5.5</option>
+        </select>
+      </label>
+      <button id="forget" type="button" class="secondary">Borrar key y configuración de este navegador</button>
+    </details>
+
+    <section class="card">
+      <h2>1. Horas</h2>
+      <label>Cargar un archivo de texto (opcional)
+        <input id="hours-file" type="file" accept=".txt,text/plain">
+      </label>
+      <label>Texto de horas
+        <textarea id="hours" rows="12" spellcheck="false" placeholder="Pega aquí las horas de la semana"></textarea>
+      </label>
+      <button id="extract" type="button">Extraer horas</button>
+      <p id="status" role="status"></p>
+    </section>
+
+    <section id="review" class="card" hidden>
+      <h2>2. Revisión</h2>
+      <div class="fields">
+        <label>Número de invoice <input id="number" type="text" inputmode="numeric"></label>
+        <label>Bill To <input id="bill-to" type="text"></label>
+        <label>Tarifa por hora ($) <input id="rate" type="number" min="0" step="0.01"></label>
+      </div>
+      <p id="number-note" class="muted"></p>
+      <p id="rate-note" class="muted"></p>
+
+      <div id="errors" class="notice error"></div>
+      <div id="warnings" class="notice warn"></div>
+      <div id="flags" class="notice"></div>
+
+      <div id="days"></div>
+
+      <h3>Totales</h3>
+      <div class="scroll"><table id="totals"></table></div>
+
+      <h2>3. Descargar</h2>
+      <label id="force-wrap" class="inline" hidden><input id="force" type="checkbox"> Generar aunque haya errores de validación</label>
+      <div class="actions">
+        <button id="download-docx" type="button">Descargar Word</button>
+        <button id="download-pdf" type="button">Descargar PDF</button>
+        <button id="download-json" type="button" class="secondary">Guardar datos (JSON)</button>
+      </div>
+      <p id="download-status" role="status"></p>
+    </section>
+  </main>
+
+  <script src="core/units.js"></script>
+  <script src="core/reconcile.js"></script>
+  <script src="core/invoice.js"></script>
+  <script src="core/extract.js"></script>
+  <script src="core/docx-build.js"></script>
+  <script src="core/pdf-build.js"></script>
+  <script src="vendor/docx.js"></script>
+  <script src="vendor/pdfmake.min.js"></script>
+  <script src="vendor/vfs_fonts.js"></script>
+  <script src="app.js"></script>
+</body>
+</html>
